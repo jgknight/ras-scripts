@@ -1,0 +1,24 @@
+
+# Retro AIM Server configuration
+api:
+  # The base URL of the Retro AIM Server management API
+  base_url: "http://localhost:8080"
+  
+
+# Monitoring configuration
+monitoring:
+  # The interval in seconds to poll the /session endpoint
+  poll_interval_seconds: 10
+  # When the app first starts, it uses the first fetch of screennames as a baseline
+  baseline_on_startup: true
+  
+
+# Message configuration
+message:
+  # The screen name of the user sending the message
+  sender: "WelcomeBot"
+  # The message to send to new users
+  text: | 
+    Hello! :-) Welcome to the server.<BR>
+    <A HREF="aim:gochat?roomname=general&exchange=5">Join our public chatroom</A> or 
+    <A HREF="aim:gochat?roomname=test&exchange=4">Join our private chatroom</A>

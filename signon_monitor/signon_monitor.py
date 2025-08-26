@@ -6,13 +6,12 @@
 # ///
 
 import os
+import sys
 import time
 from datetime import datetime
 
 import requests
 import yaml
-
-# --- Configuration ---
 
 
 def load_config():
@@ -23,19 +22,12 @@ def load_config():
         return yaml.safe_load(f)
 
 
-# --- Logging ---
-
-
 def log(message):
     """Prints a message with a timestamp."""
     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] {message}")
 
 
-# --- State ---
-
 user_session_info = {}  # screen_name -> online_seconds
-
-# --- Main Logic ---
 
 
 def get_online_users(config):
@@ -50,8 +42,14 @@ def get_online_users(config):
         return {}
 
 
-def send_instant_message(config, screen_name):
+def send_instant_message(config, user):
     """Sends an instant message to a user."""
+    screen_name = user.get("screen_name")
+
+    if user.get("is_icq", False):
+        log(f"Not sending msg to ICQ user {screen_name}")
+        return
+
     url = f"{config['api']['base_url']}/instant-message"
     data = {
         "to": screen_name,
@@ -106,11 +104,12 @@ def run_monitor():
 
             if screen_name not in user_session_info:
                 log(f"New user detected: {screen_name}")
-                send_instant_message(config, screen_name)
+                send_instant_message(config, user)
                 user_session_info[screen_name] = online_seconds
+
             elif online_seconds < user_session_info[screen_name]:
                 log(f"User {screen_name} has re-signed on.")
-                send_instant_message(config, screen_name)
+                send_instant_message(config, user)
                 user_session_info[screen_name] = online_seconds
             else:
                 # Update the online time for the user
@@ -120,4 +119,8 @@ def run_monitor():
 
 
 if __name__ == "__main__":
-    run_monitor()
+    try:
+        run_monitor()
+    except KeyboardInterrupt:
+        log("Ctrl-C detected. Goodbye!")
+        sys.exit(0)
